@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
+import { colors } from '../theme';
 
 /**
  * Blinking border overlay for the "nearby" state (AC-04).
@@ -36,8 +37,8 @@ const EdgeFlashOverlay: React.FC<{ visible: boolean }> = ({ visible }) => {
 const styles = StyleSheet.create({
   edge: {
     ...StyleSheet.absoluteFillObject,
-    borderWidth: 12,
-    borderColor: '#f0f',
+    borderWidth: 10,
+    borderColor: colors.accentBright,
   },
 });
 

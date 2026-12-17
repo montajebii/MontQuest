@@ -5,6 +5,7 @@ import {
   AVATAR_SPRITES,
   getAvatarTier,
 } from '../utils/avatars';
+import { colors } from '../theme';
 
 const CELL = 18;
 
@@ -37,9 +38,9 @@ const PixelAvatar: React.FC<{ level: number }> = ({ level }) => {
 const styles = StyleSheet.create({
   frame: {
     borderWidth: 3,
-    borderColor: '#fff',
-    backgroundColor: '#000',
-    padding: 4,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceAlt,
+    padding: 6,
     alignSelf: 'center',
   },
   row: { flexDirection: 'row' },

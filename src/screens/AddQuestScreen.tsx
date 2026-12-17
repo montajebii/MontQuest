@@ -6,13 +6,14 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import MapLibreRN, {
   CircleLayerStyle,
   type Expression,
 } from '@maplibre/maplibre-react-native';
 import type { FeatureCollection, Feature, Point } from 'geojson';
 import PixelButton from '../components/PixelButton';
+import PixelInput from '../components/PixelInput';
 import PixelMarker from '../components/PixelMarker';
 import { addQuest, getQuestById, updateQuest } from '../db/quests';
 import {
@@ -26,6 +27,7 @@ import {
 } from '../utils/constants';
 import mapStyle8bit from '../assets/mapStyle8bit.json';
 import { MAP_TEXTURES } from '../assets/mapTextures';
+import { colors, fonts, metrics } from '../theme';
 
 /**
  * Add-quest form — also the EDIT form (route.params.questId): title, task,
@@ -104,7 +106,7 @@ const MapPicker = memo(function MapPicker({
   }, [coord.latitude, coord.longitude, radius]);
 
   return (
-    <View style={styles.mapBox}>
+    <View style={styles.mapFrame}>
       <MapLibreRN.MapView
         style={StyleSheet.absoluteFill}
         mapStyle={mapStyle8bit}
@@ -253,43 +255,48 @@ const AddQuestScreen = ({ navigation, route }: any) => {
       style={styles.container}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled">
-      <Text style={styles.label}>عنوان</Text>
-      <TextInput
-        style={styles.input}
+      <PixelInput
+        label="عنوان"
         value={title}
         onChangeText={setTitle}
+        placeholder="مثلاً: کافهٔ سر کوچه"
         accessibilityLabel="عنوان کوئست"
       />
 
-      <Text style={styles.label}>شرح کار</Text>
-      <TextInput
-        style={styles.input}
+      <PixelInput
+        label="شرح کار"
         value={task}
         onChangeText={setTask}
         multiline
+        placeholder="مثلاً: یک قهوه بخر و ۱۰ دقیقه استراحت کن"
         accessibilityLabel="شرح کار کوئست"
+        style={styles.taskInput}
       />
 
-      <Text style={styles.label}>موقعیت روی نقشه (برای انتخاب، روی نقشه بزنید)</Text>
-      <MapPicker
-        coord={coord}
-        radius={Number.isFinite(radiusN) ? radiusN : 0}
-        onPress={handleMapPress}
-        cameraRef={pickerCameraRef}
-      />
+      <View style={styles.mapHead}>
+        <Text style={styles.mapLabel}>موقعیت روی نقشه</Text>
+        <Text style={styles.mapHint}>برای انتخاب، روی نقشه بزنید</Text>
+      </View>
+      <View style={styles.mapFrame}>
+        <MapPicker
+          coord={coord}
+          radius={Number.isFinite(radiusN) ? radiusN : 0}
+          onPress={handleMapPress}
+          cameraRef={pickerCameraRef}
+        />
+      </View>
 
       <View style={styles.radiusRow}>
-        <View style={styles.radiusField}>
-          <Text style={styles.label}>شعاع (متر)</Text>
-          <TextInput
-            style={styles.input}
-            value={radius}
-            onChangeText={setRadius}
-            keyboardType="numeric"
-            accessibilityLabel="شعاع ژئوفنس به متر"
-          />
-        </View>
+        <PixelInput
+          containerStyle={styles.radiusField}
+          label="شعاع (متر)"
+          value={radius}
+          onChangeText={setRadius}
+          keyboardType="numeric"
+          accessibilityLabel="شعاع ژئوفنس به متر"
+        />
         <PixelButton
+          icon="target"
           title="موقعیت من"
           accessibilityLabel="انتخاب موقعیت فعلی من روی نقشه"
           onPress={handleUseMyLocation}
@@ -298,7 +305,9 @@ const AddQuestScreen = ({ navigation, route }: any) => {
       </View>
 
       <PixelButton
-        title={isEdit ? 'ذخیرهٔ تغییرات' : 'ذخیره'}
+        variant="primary"
+        icon="check"
+        title={isEdit ? 'ذخیرهٔ تغییرات' : 'ذخیرهٔ کوئست'}
         accessibilityLabel={isEdit ? 'ذخیرهٔ تغییرات کوئست' : 'ذخیرهٔ کوئست جدید'}
         onPress={handleSave}
       />
@@ -307,22 +316,37 @@ const AddQuestScreen = ({ navigation, route }: any) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
-  content: { padding: 16 },
-  label: { color: '#0ff', fontFamily: 'monospace', marginTop: 12 },
-  input: {
-    backgroundColor: '#111',
-    borderColor: '#fff',
-    borderWidth: 2,
-    color: '#fff',
-    fontFamily: 'monospace',
-    padding: 8,
-    marginTop: 4,
+  container: { flex: 1, backgroundColor: colors.bg },
+  content: { padding: 16, gap: 12, paddingBottom: 32 },
+  taskInput: { minHeight: 72, textAlignVertical: 'top' },
+  mapHead: { flexDirection: 'row-reverse', alignItems: 'baseline', gap: 8 },
+  mapLabel: {
+    fontFamily: fonts.pixel,
+    fontSize: 18,
+    lineHeight: 22,
+    color: colors.text,
   },
-  mapBox: { height: 260, marginTop: 6, borderWidth: 2, borderColor: '#fff' },
-  radiusRow: { flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 12 },
+  mapHint: {
+    fontFamily: fonts.pixel,
+    fontSize: 14,
+    lineHeight: 18,
+    color: colors.textMuted,
+    flex: 1,
+    textAlign: 'right',
+  },
+  mapFrame: {
+    height: 240,
+    borderWidth: metrics.border,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceAlt,
+  },
+  radiusRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'flex-end',
+    gap: 12,
+  },
   radiusField: { flex: 1 },
-  locBtn: { marginBottom: 6 },
+  locBtn: { marginBottom: metrics.shadow },
 });
 
 export default AddQuestScreen;

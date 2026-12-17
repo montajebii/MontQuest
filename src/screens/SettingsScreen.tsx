@@ -1,7 +1,12 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import PixelButton from '../components/PixelButton';
+import PixelChip, { PixelChipTone } from '../components/PixelChip';
+import PixelIcon from '../components/PixelIcon';
+import PixelInput from '../components/PixelInput';
+import PixelPanel from '../components/PixelPanel';
+import PixelToggle from '../components/PixelToggle';
 import { setSetting } from '../db/settings';
 import {
   getCheckIntervalMinutes,
@@ -25,12 +30,16 @@ import {
   SETTING_DEFAULT_RADIUS_METERS,
   SETTING_TRACKING_ENABLED,
 } from '../utils/constants';
+import { colors, fonts } from '../theme';
 
-const PERMISSION_LABELS: Record<PermissionSummary['location'], string> = {
-  always: 'مجوز موقعیت: همیشه ✓',
-  when_in_use: 'مجوز موقعیت: فقط هنگام استفاده (پس‌زمینه کار نمی‌کند!)',
-  denied: 'مجوز موقعیت: رد شده ✗',
-  unknown: 'مجوز موقعیت: نامشخص',
+const PERMISSION_STATUS: Record<
+  PermissionSummary['location'],
+  { label: string; tone: PixelChipTone }
+> = {
+  always: { label: 'همیشه', tone: 'ok' },
+  when_in_use: { label: 'فقط هنگام استفاده', tone: 'warn' },
+  denied: { label: 'رد شده', tone: 'bad' },
+  unknown: { label: 'نامشخص', tone: 'neutral' },
 };
 
 /**
@@ -125,76 +134,136 @@ const SettingsScreen = () => {
     setSummary(await getPermissionSummary());
   };
 
-  return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.status}>
-        وضعیت ردیابی:{' '}
-        {summary?.trackingEnabled ? 'در حال بررسی ✓' : 'متوقف ✗'}
-      </Text>
-      <Text style={styles.status}>{PERMISSION_LABELS[summary?.location ?? 'unknown']}</Text>
+  const locationStatus = PERMISSION_STATUS[summary?.location ?? 'unknown'];
 
-      <Text style={styles.label}>بازهٔ بررسی موقعیت (دقیقه)</Text>
-      <TextInput
-        style={styles.input}
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
+      <PixelPanel variant="raised" contentStyle={styles.statusPanel}>
+        <View style={styles.statusRow}>
+          <PixelIcon name="target" size={20} />
+          <Text style={styles.statusLabel}>وضعیت ردیابی</Text>
+          <PixelChip
+            tone={summary?.trackingEnabled ? 'ok' : 'bad'}
+            icon={summary?.trackingEnabled ? 'check' : 'cross'}
+            label={summary?.trackingEnabled ? 'در حال بررسی' : 'متوقف'}
+          />
+        </View>
+        <View style={styles.statusDivider} />
+        <View style={styles.statusRow}>
+          <PixelIcon name="pin" size={20} />
+          <Text style={styles.statusLabel}>مجوز موقعیت</Text>
+          <PixelChip tone={locationStatus.tone} label={locationStatus.label} />
+        </View>
+        {summary?.location === 'when_in_use' && (
+          <Text style={styles.statusHint}>
+            پس‌زمینه کار نمی‌کند! برای اطلاع‌رسانی در پس‌زمینه مجوز «همیشه» لازم است.
+          </Text>
+        )}
+      </PixelPanel>
+
+      <Text style={styles.section}>تنظیمات پایش</Text>
+      <PixelInput
+        label="بازهٔ بررسی موقعیت (دقیقه)"
         value={interval}
         onChangeText={setIntervalValue}
         keyboardType="numeric"
       />
-
-      <Text style={styles.label}>شعاع پیش‌فرض ژئوفنس (متر)</Text>
-      <TextInput
-        style={styles.input}
+      <PixelInput
+        label="شعاع پیش‌فرض ژئوفنس (متر)"
         value={radius}
         onChangeText={setRadiusValue}
         keyboardType="numeric"
       />
 
-      <PixelButton title="ذخیرهٔ تنظیمات" onPress={handleSave} />
-      <PixelButton
-        title={trackingEnabled ? 'ردیابی: روشن (خاموش کن)' : 'ردیابی: خاموش (روشن کن)'}
-        onPress={handleToggleTracking}
-      />
-      <PixelButton
-        title={soundOn ? 'صدا: روشن (خاموش کن)' : 'صدا: خاموش (روشن کن)'}
-        accessibilityLabel={soundOn ? 'خاموش کردن افکت‌های صوتی' : 'روشن کردن افکت‌های صوتی'}
-        onPress={handleToggleSound}
-      />
-      <PixelButton title="درخواست مجوز پس‌زمینه" onPress={handleRequestPermission} />
+      <PixelButton variant="primary" icon="check" title="ذخیرهٔ تنظیمات" onPress={handleSave} />
 
-      <Text style={styles.label}>راهنمای باتری و محدودیت‌ها</Text>
-      <Text style={styles.help}>
-        برخی برندها (شیائومی، سامسونگ، هواوی و…) سرویس‌های پس‌زمینه را متوقف
-        می‌کنند. برای عملکرد پایدار: اپ را از «بهینه‌سازی باتری» مستثنا کنید،
-        «شروع خودکار (Autostart)» را فعال کنید و نوتیفیکیشن اپ را قفل نکنید.
-        در iOS اگر اپ توسط سیستم kill شود، اطلاع‌رسانی پس‌زمینه تضمین‌شده نیست.
-      </Text>
-      <PixelButton title="باز کردن تنظیمات سیستم" onPress={() => Linking.openSettings()} />
+      <PixelToggle
+        icon="target"
+        label="ردیابی موقعیت"
+        value={trackingEnabled}
+        onToggle={handleToggleTracking}
+      />
+      <PixelToggle
+        icon="sound"
+        label="افکت‌های صوتی"
+        value={soundOn}
+        onToggle={handleToggleSound}
+        accessibilityLabel={
+          soundOn ? 'خاموش کردن افکت‌های صوتی' : 'روشن کردن افکت‌های صوتی'
+        }
+      />
+
+      <PixelButton
+        icon="pin"
+        title="درخواست مجوز پس‌زمینه"
+        onPress={handleRequestPermission}
+      />
+
+      <Text style={styles.section}>راهنمای باتری و محدودیت‌ها</Text>
+      <PixelPanel variant="sunken" shadow="none" contentStyle={styles.helpPanel}>
+        <Text style={styles.help}>
+          برخی برندها (شیائومی، سامسونگ، هواوی و…) سرویس‌های پس‌زمینه را متوقف
+          می‌کنند. برای عملکرد پایدار: اپ را از «بهینه‌سازی باتری» مستثنا کنید،
+          «شروع خودکار (Autostart)» را فعال کنید و نوتیفیکیشن اپ را قفل نکنید.
+          در iOS اگر اپ توسط سیستم kill شود، اطلاع‌رسانی پس‌زمینه تضمین‌شده نیست.
+        </Text>
+      </PixelPanel>
+      <PixelButton
+        variant="ghost"
+        title="باز کردن تنظیمات سیستم"
+        onPress={() => Linking.openSettings()}
+      />
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
-  content: { padding: 16 },
-  status: { color: '#0f0', fontFamily: 'monospace', fontSize: 13, marginBottom: 6 },
-  label: { color: '#0ff', fontFamily: 'monospace', marginTop: 12 },
-  input: {
-    backgroundColor: '#111',
-    borderColor: '#fff',
-    borderWidth: 2,
-    color: '#fff',
-    fontFamily: 'monospace',
-    padding: 8,
-    marginTop: 4,
-    marginBottom: 12,
+  container: { flex: 1, backgroundColor: colors.bg },
+  content: { padding: 16, gap: 12, paddingBottom: 32 },
+  statusPanel: { padding: 10, gap: 6 },
+  statusRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 8,
   },
+  statusLabel: {
+    fontFamily: fonts.pixel,
+    fontSize: 18,
+    lineHeight: 22,
+    color: colors.text,
+    flex: 1,
+    textAlign: 'right',
+  },
+  statusDivider: {
+    height: 2,
+    backgroundColor: colors.borderSoft,
+    marginVertical: 2,
+  },
+  statusHint: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.danger,
+    textAlign: 'right',
+  },
+  section: {
+    fontFamily: fonts.pixel,
+    fontSize: 20,
+    lineHeight: 24,
+    color: colors.text,
+    marginTop: 8,
+    textAlign: 'right',
+  },
+  helpPanel: { padding: 10 },
   help: {
-    color: '#aaa',
-    fontFamily: 'monospace',
+    fontFamily: fonts.body,
     fontSize: 12,
     lineHeight: 20,
-    marginTop: 4,
-    marginBottom: 8,
+    color: colors.textSoft,
+    textAlign: 'right',
   },
 });
 

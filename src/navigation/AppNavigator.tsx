@@ -7,6 +7,7 @@ import AddQuestScreen from '../screens/AddQuestScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import { navigationRef } from './navigationRef';
+import { colors, fonts } from '../theme';
 
 export type RootStackParamList = {
   Home: undefined;
@@ -23,7 +24,17 @@ const AppNavigator = () => (
   <NavigationContainer ref={navigationRef}>
     <Stack.Navigator
       initialRouteName="Home"
-      screenOptions={{ headerStyle: { backgroundColor: '#000' }, headerTintColor: '#0ff' }}>
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.bg },
+        headerTintColor: colors.text,
+        headerTitleStyle: {
+          fontFamily: fonts.pixel,
+          fontSize: 22,
+          color: colors.text,
+        },
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: colors.bg },
+      }}>
       <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
       {/* Play screen: TopBar lives inside (XPBar), so the stack header is off. */}
       <Stack.Screen name="Map" component={MapScreen} options={{ headerShown: false }} />

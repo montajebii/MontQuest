@@ -1,5 +1,9 @@
 import React, { Component, ReactNode } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import PixelButton from './PixelButton';
+import PixelIcon from './PixelIcon';
+import PixelPanel from './PixelPanel';
+import { colors, fonts } from '../theme';
 
 interface Props {
   children: ReactNode;
@@ -37,20 +41,24 @@ class ErrorBoundary extends Component<Props, State> {
     }
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>آخ! خطای غیرمنتظره</Text>
-        <Text style={styles.message} numberOfLines={4}>
-          {this.state.message}
-        </Text>
-        <Text style={styles.hint}>
-          این خطا در logcat ثبت شده — با اجرای دوباره اپ یا دکمهٔ زیر ادامه دهید.
-        </Text>
-        <TouchableOpacity
-          style={styles.retryBtn}
-          accessibilityRole="button"
-          accessibilityLabel="تلاش مجدد برای رندر صفحه"
-          onPress={this.handleRetry}>
-          <Text style={styles.retryTxt}>تلاش مجدد</Text>
-        </TouchableOpacity>
+        <PixelPanel variant="paper" shadow="md" contentStyle={styles.panel}>
+          <PixelIcon name="skull" size={40} color={colors.danger} />
+          <Text style={styles.title}>آخ! خطای غیرمنتظره</Text>
+          <Text style={styles.message} numberOfLines={4}>
+            {this.state.message}
+          </Text>
+          <Text style={styles.hint}>
+            این خطا در logcat ثبت شده — با اجرای دوباره اپ یا دکمهٔ زیر ادامه دهید.
+          </Text>
+          <PixelButton
+            variant="danger"
+            icon="check"
+            title="تلاش مجدد"
+            accessibilityLabel="تلاش مجدد برای رندر صفحه"
+            onPress={this.handleRetry}
+            style={styles.retryBtn}
+          />
+        </PixelPanel>
       </View>
     );
   }
@@ -59,29 +67,34 @@ class ErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
   },
-  title: { color: '#e8283c', fontFamily: 'monospace', fontSize: 20, fontWeight: 'bold' },
-  message: {
-    color: '#f8f8f8',
-    fontFamily: 'monospace',
-    fontSize: 12,
-    marginTop: 12,
+  panel: { alignSelf: 'stretch', alignItems: 'center', padding: 16, gap: 10 },
+  title: {
+    color: colors.danger,
+    fontFamily: fonts.pixel,
+    fontSize: 24,
+    lineHeight: 28,
     textAlign: 'center',
   },
-  hint: { color: '#888', fontFamily: 'monospace', fontSize: 11, marginTop: 12, textAlign: 'center' },
-  retryBtn: {
-    marginTop: 20,
-    borderWidth: 3,
-    borderColor: '#0ff',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    backgroundColor: '#111',
+  message: {
+    color: colors.text,
+    fontFamily: fonts.pixel,
+    fontSize: 16,
+    lineHeight: 20,
+    textAlign: 'center',
   },
-  retryTxt: { color: '#0ff', fontFamily: 'monospace', fontWeight: 'bold', letterSpacing: 2 },
+  hint: {
+    color: colors.textMuted,
+    fontFamily: fonts.pixel,
+    fontSize: 14,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
+  retryBtn: { alignSelf: 'stretch' },
 });
 
 export default ErrorBoundary;

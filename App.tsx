@@ -6,6 +6,7 @@ import AppNavigator from './src/navigation/AppNavigator';
 import { navigationRef } from './src/navigation/navigationRef';
 import NearbyQuestOverlay from './src/components/NearbyQuestOverlay';
 import ErrorBoundary from './src/components/ErrorBoundary';
+import { colors } from './src/theme';
 
 /**
  * Notification tap → open the Map screen (pressAction 'default').
@@ -34,7 +35,7 @@ notifee.onBackgroundEvent(async (event) => {
 
 const App = () => (
   <GameProvider>
-    <StatusBar barStyle="light-content" backgroundColor="#000" />
+    <StatusBar barStyle="dark-content" backgroundColor={colors.bg} />
     {/* Crash guard: legacy DB rows or render errors must never red-screen */}
     <ErrorBoundary>
       <AppNavigator />
