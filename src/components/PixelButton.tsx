@@ -129,7 +129,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.pixel,
     fontSize: 20,
     lineHeight: 24,
-    letterSpacing: 0.5,
     textAlign: 'center',
   },
   labelCompact: { fontSize: 16, lineHeight: 20 },

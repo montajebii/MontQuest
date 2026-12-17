@@ -89,7 +89,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.pixel,
     fontSize: 52,
     lineHeight: 56,
-    letterSpacing: 2,
     color: colors.text,
     textAlign: 'center',
     textShadowColor: colors.accentBright,
@@ -101,7 +100,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 22,
     letterSpacing: 8,
-    color: colors.accent,
+    color: colors.accentInk,
     textAlign: 'center',
   },
   tagline: {

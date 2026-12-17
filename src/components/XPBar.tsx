@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   stat: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4 },
-  value: { fontFamily: fonts.pixel, fontSize: 18, lineHeight: 20, color: colors.accent },
+  value: { fontFamily: fonts.pixel, fontSize: 18, lineHeight: 20, color: colors.accentInk },
   levelChip: {
     backgroundColor: colors.text,
     paddingHorizontal: 6,

@@ -18,6 +18,8 @@ export const palette = {
   gold: '#C8971B',
   goldBright: '#F2C14E',
   goldPale: '#F8E6AE',
+  /** Darkened gold for small text on paper (AA contrast ≥ 4.5). */
+  goldInk: '#8A6410',
   green: '#2FBF3F',
   greenDark: '#1E7E2B',
   red: '#C0392B',
@@ -42,6 +44,7 @@ export const colors = {
   accent: palette.gold,
   accentBright: palette.goldBright,
   accentPale: palette.goldPale,
+  accentInk: palette.goldInk,
   success: palette.green,
   successDark: palette.greenDark,
   danger: palette.red,

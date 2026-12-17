@@ -35,7 +35,8 @@
 ```text
 src/
   assets/       mapStyle8bit.json (استایل 8-bit نقشه — Style JSON سمت کلاینت)
-  components/   PixelButton، XPBar (TopBar)، EdgeFlashOverlay، NearbyQuestOverlay، PixelMarker
+  components/   سیستم طراحی: PixelPanel/Button/IconButton/Dialog/ListItem/Input/Toggle/Tabs/Chip/Bar/Icon + XPBar (TopBar)، EdgeFlashOverlay، NearbyQuestOverlay، MapSearch، PixelMarker
+  theme/        توکن‌های طراحی (رنگ/تایپ/فاصله) + ست آیکون ۸×۸ کد-محور
   db/           database.ts (اسکیما)، quests.ts، profile.ts، settings.ts
   hooks/        useProximityMonitor.ts (مانیتور نزدیکی در سطح اپ — all-lifetime)
   navigation/   AppNavigator.tsx (Home / Map / AddQuest-modal / Settings)، navigationRef.ts
@@ -171,7 +172,7 @@ npx eslint src App.tsx index.js __tests__
 - **AC-13:** ردکردن مجوز پس‌زمینه → نمایش وضعیت «رد شده» و پیام راهنما در تنظیمات.
 - **AC-14:** «فعلاً نه» → ورود مجدد به شعاع در کمتر از ۲ دقیقه → دیالوگ دوباره باز نمی‌شود.
 
-`npx tsc --noEmit` و `npx eslint` بدون خطا هستند؛ `npm test` شامل ۴ suite و ۱۲ تست پاس است (smoke رندر App + لولینگ + haversine + تراکنش پاداش).
+`npx tsc --noEmit` و `npx eslint` بدون خطا هستند؛ `npm test` شامل ۱۱ suite و ۳۸ تست پاس است (رندر App + smoke همهٔ صفحه‌ها + لولینگ + haversine + تراکنش پاداش + CSV + صدا + نزدیکی).
 
 ## CI و انتشار خودکار
 

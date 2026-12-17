@@ -100,7 +100,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.pixel,
     fontSize: 20,
     lineHeight: 24,
-    letterSpacing: 0.5,
   },
   closeBtn: { padding: 4 },
   body: { padding: 12, gap: 8 },

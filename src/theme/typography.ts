@@ -43,14 +43,12 @@ export const text: Record<string, TextStyle> = {
     fontSize: fontSizes.display,
     lineHeight: lineHeights.display,
     color: palette.ink,
-    letterSpacing: 2,
   },
   title: {
     fontFamily: fonts.pixel,
     fontSize: fontSizes.xxl,
     lineHeight: lineHeights.xxl,
     color: palette.ink,
-    letterSpacing: 0.5,
   },
   heading: {
     fontFamily: fonts.pixel,
