@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -8,6 +7,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import PixelIcon from './PixelIcon';
+import { colors, fonts, metrics } from '../theme';
 
 export interface SearchHit {
   name: string;
@@ -70,7 +71,7 @@ const MapSearch = ({ onPick }: Props) => {
           value={query}
           onChangeText={setQuery}
           placeholder="جستجوی مکان…"
-          placeholderTextColor="#999"
+          placeholderTextColor={colors.textMuted}
           returnKeyType="search"
           onSubmitEditing={runSearch}
           accessibilityLabel="جستجوی مکان روی نقشه"
@@ -80,10 +81,13 @@ const MapSearch = ({ onPick }: Props) => {
           accessibilityRole="button"
           accessibilityLabel="اجرای جستجو"
           onPress={runSearch}>
-          <Text style={styles.goTxt}>{busy ? '…' : '🔍'}</Text>
+          {busy ? (
+            <Text style={styles.busyTxt}>…</Text>
+          ) : (
+            <PixelIcon name="search" size={20} />
+          )}
         </TouchableOpacity>
       </View>
-      {busy && <ActivityIndicator style={styles.spinner} color="#0b0b12" />}
       {results.length > 0 && (
         <ScrollView style={styles.results} nestedScrollEnabled>
           {results.map((hit, i) => (
@@ -111,40 +115,55 @@ const styles = StyleSheet.create({
   wrap: { position: 'absolute', top: 8, left: 8, right: 8 },
   bar: {
     flexDirection: 'row-reverse',
-    backgroundColor: '#f8f8f8',
-    borderWidth: 2,
-    borderColor: '#0b0b12',
+    backgroundColor: colors.surface,
+    borderWidth: metrics.border,
+    borderColor: colors.border,
+    minHeight: metrics.minTap,
   },
   input: {
     flex: 1,
-    color: '#0b0b12',
-    fontFamily: 'monospace',
+    color: colors.text,
+    fontFamily: fonts.pixel,
+    fontSize: 18,
     paddingHorizontal: 10,
     paddingVertical: 8,
+    textAlign: 'right',
   },
   goBtn: {
-    width: 44,
+    width: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderLeftWidth: 2,
-    borderLeftColor: '#0b0b12',
+    borderRightWidth: metrics.borderThin,
+    borderRightColor: colors.border,
+    backgroundColor: colors.accentBright,
   },
-  goTxt: { fontSize: 16 },
-  spinner: { marginTop: 6 },
+  busyTxt: {
+    fontFamily: fonts.pixel,
+    fontSize: 22,
+    color: colors.text,
+  },
   results: {
     marginTop: 4,
     maxHeight: 180,
-    backgroundColor: '#f8f8f8',
-    borderWidth: 2,
-    borderColor: '#0b0b12',
+    backgroundColor: colors.surface,
+    borderWidth: metrics.border,
+    borderColor: colors.border,
   },
   resultRow: {
+    minHeight: metrics.minTap,
+    justifyContent: 'center',
     paddingVertical: 8,
     paddingHorizontal: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
+    borderBottomWidth: 2,
+    borderBottomColor: colors.borderSoft,
   },
-  resultTxt: { color: '#0b0b12', fontFamily: 'monospace', fontSize: 12 },
+  resultTxt: {
+    color: colors.text,
+    fontFamily: fonts.pixel,
+    fontSize: 16,
+    lineHeight: 20,
+    textAlign: 'right',
+  },
 });
 
 export default MapSearch;

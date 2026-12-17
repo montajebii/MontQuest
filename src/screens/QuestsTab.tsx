@@ -2,15 +2,18 @@ import React, { useCallback, useState } from 'react';
 import {
   Alert,
   FlatList,
-  Modal,
   Share,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import PixelButton from '../components/PixelButton';
+import PixelChip from '../components/PixelChip';
+import PixelDialog from '../components/PixelDialog';
+import PixelIcon from '../components/PixelIcon';
+import PixelListItem from '../components/PixelListItem';
+import PixelPanel from '../components/PixelPanel';
 import {
   deleteQuest,
   getActiveQuests,
@@ -24,6 +27,8 @@ import { removeQuestGeofence, syncGeofences } from '../services/locationService'
 import { useGame } from '../state/GameContext';
 import { buildHistoryCsv } from '../utils/csv';
 import { COINS_PER_QUEST, XP_PER_QUEST } from '../utils/constants';
+import { faDigits } from '../utils/numbers';
+import { colors, fonts } from '../theme';
 import { Quest, QuestHistoryEntry } from '../types';
 
 interface Props {
@@ -45,6 +50,13 @@ const formatDate = (ts: number): string => {
     return date.toISOString();
   }
 };
+
+const InfoRow: React.FC<{ label: string; value?: string }> = ({ label, value }) => (
+  <View style={styles.infoRow}>
+    <Text style={styles.infoKey}>{label}</Text>
+    <Text style={styles.infoVal}>{value ?? '—'}</Text>
+  </View>
+);
 
 /**
  * Quests tab (spec §4/§3-15): live quests + completed history.
@@ -132,47 +144,65 @@ const QuestsTab = ({ navigation, onChanged }: Props) => {
   }, [history]);
 
   const renderLive = ({ item }: { item: Quest }) => (
-    <TouchableOpacity
-      style={styles.row}
-      accessibilityRole="button"
+    <PixelListItem
+      icon="pin"
+      title={item.title}
+      subtitle={item.task}
+      meta={`شعاع ${faDigits(item.radius)} متر · ${item.latitude.toFixed(4)}, ${item.longitude.toFixed(4)}`}
       accessibilityLabel={`کوئست ${item.title} — مشاهدهٔ جزئیات`}
-      onPress={() => setSelected(item)}>
-      <Text style={styles.title}>⭕ {item.title}</Text>
-      <Text style={styles.meta}>{item.task}</Text>
-      <Text style={styles.metaSmall}>
-        شعاع {item.radius} متر — {item.latitude.toFixed(4)}, {item.longitude.toFixed(4)}
-      </Text>
-    </TouchableOpacity>
+      onPress={() => setSelected(item)}
+      style={styles.listItem}
+    />
   );
 
   const renderHistory = ({ item }: { item: QuestHistoryEntry }) => (
-    <View style={styles.row}>
-      <Text style={styles.titleDim}>✅ {item.title ?? 'کوئست حذف‌شده'}</Text>
-      <Text style={styles.metaSmall}>
-        {formatDate(item.completed_at)} — 🪙 {item.coins_awarded} — {item.xp_awarded} XP
-      </Text>
-    </View>
+    <PixelListItem
+      tone="done"
+      icon="check"
+      title={item.title ?? 'کوئست حذف‌شده'}
+      meta={`${formatDate(item.completed_at)} · ${faDigits(item.coins_awarded)} سکه · ${faDigits(item.xp_awarded)} XP`}
+      trailing={<PixelIcon name="trophy" size={16} color={colors.borderSoft} />}
+      style={styles.listItem}
+    />
   );
 
   return (
     <View style={styles.container}>
       <View style={styles.toolbar}>
-        <PixelButton title="+ کوئست جدید" onPress={() => navigation.navigate('AddQuest')} />
+        <PixelButton
+          variant="primary"
+          icon="plus"
+          title="کوئست جدید"
+          onPress={() => navigation.navigate('AddQuest')}
+        />
       </View>
 
-      <Text style={styles.section}>کوئست‌های زنده ({live.length})</Text>
+      <View style={styles.sectionHead}>
+        <PixelIcon name="pin" size={16} />
+        <Text style={styles.section}>
+          کوئست‌های زنده ({faDigits(live.length)})
+        </Text>
+      </View>
       <FlatList
         data={live}
         keyExtractor={(q) => String(q.id)}
         renderItem={renderLive}
-        ListEmptyComponent={<Text style={styles.empty}>کوئست فعالی وجود ندارد.</Text>}
+        ListEmptyComponent={
+          <View style={styles.emptyBox}>
+            <PixelIcon name="map" size={24} color={colors.textMuted} />
+            <Text style={styles.empty}>کوئست فعالی وجود ندارد.</Text>
+          </View>
+        }
         style={styles.list}
+        contentContainerStyle={styles.listContent}
       />
 
-      <View style={styles.historyHeader}>
-        <Text style={styles.section}>تاریخچهٔ کوئست‌ها ({history.length})</Text>
+      <View style={styles.sectionHead}>
+        <PixelIcon name="trophy" size={16} />
+        <Text style={styles.section}>تاریخچه ({faDigits(history.length)})</Text>
         {history.length > 0 && (
           <PixelButton
+            compact
             title="Export CSV"
             accessibilityLabel="خروجی گرفتن از تاریخچهٔ کوئست‌ها به‌صورت CSV"
             style={styles.csvBtn}
@@ -184,85 +214,147 @@ const QuestsTab = ({ navigation, onChanged }: Props) => {
         data={history}
         keyExtractor={(h) => String(h.id)}
         renderItem={renderHistory}
-        ListEmptyComponent={<Text style={styles.empty}>هنوز کوئستی تکمیل نشده.</Text>}
+        ListEmptyComponent={
+          <View style={styles.emptyBox}>
+            <PixelIcon name="clock" size={24} color={colors.textMuted} />
+            <Text style={styles.empty}>هنوز کوئستی تکمیل نشده.</Text>
+          </View>
+        }
         style={styles.list}
+        contentContainerStyle={styles.listContent}
       />
 
-      <Modal
+      <PixelDialog
         visible={selected !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setSelected(null)}>
-        <View style={styles.backdrop}>
-          <View style={styles.dialog}>
-            <Text style={styles.dialogTitle}>{selected?.title}</Text>
-            <Text style={styles.dialogMeta}>شرح: {selected?.task}</Text>
-            <Text style={styles.dialogMeta}>
-              موقعیت: {selected?.latitude.toFixed(5)}, {selected?.longitude.toFixed(5)} — شعاع:{' '}
-              {selected?.radius} متر
-            </Text>
-            <Text style={styles.dialogMeta}>
-              ایجاد: {selected ? formatDate(selected.created_at) : ''}
-            </Text>
-            <PixelButton
-              title={`تکمیل دستی (🪙 ${COINS_PER_QUEST} + ${XP_PER_QUEST} XP)`}
-              onPress={handleComplete}
-            />
-            <PixelButton
-              title="ویرایش"
-              accessibilityLabel="ویرایش عنوان، شرح، موقعیت یا شعاع این کوئست"
-              onPress={() => {
-                const id = selected?.id;
-                setSelected(null);
-                if (id != null) {
-                  navigation.navigate('AddQuest', { questId: id });
-                }
-              }}
-            />
-            <PixelButton title="حذف کوئست" onPress={handleDelete} />
-            <PixelButton title="بستن" onPress={() => setSelected(null)} />
-          </View>
+        title="جزئیات کوئست"
+        icon="scroll"
+        onRequestClose={() => setSelected(null)}
+        onClose={() => setSelected(null)}>
+        <View style={styles.dialogTitleRow}>
+          <PixelIcon name="pin" size={20} />
+          <Text style={styles.dialogTitle} numberOfLines={2}>
+            {selected?.title ?? '—'}
+          </Text>
         </View>
-      </Modal>
+
+        <PixelPanel variant="sunken" shadow="none" contentStyle={styles.infoBox}>
+          <InfoRow label="شرح" value={selected?.task} />
+          <InfoRow
+            label="موقعیت"
+            value={
+              selected
+                ? `${selected.latitude.toFixed(5)}, ${selected.longitude.toFixed(5)}`
+                : '—'
+            }
+          />
+          <InfoRow
+            label="شعاع"
+            value={selected ? `${faDigits(selected.radius)} متر` : '—'}
+          />
+          <InfoRow
+            label="ایجاد"
+            value={selected ? formatDate(selected.created_at) : '—'}
+          />
+        </PixelPanel>
+
+        <View style={styles.rewardRow}>
+          <PixelChip tone="gold" icon="coin" label={`${faDigits(COINS_PER_QUEST)} سکه`} />
+          <PixelChip tone="ok" icon="star" label={`${faDigits(XP_PER_QUEST)} XP`} />
+        </View>
+
+        <PixelButton
+          variant="primary"
+          icon="check"
+          title="تکمیل دستی"
+          onPress={handleComplete}
+        />
+        <PixelButton
+          icon="gear"
+          title="ویرایش"
+          accessibilityLabel="ویرایش عنوان، شرح، موقعیت یا شعاع این کوئست"
+          onPress={() => {
+            const id = selected?.id;
+            setSelected(null);
+            if (id != null) {
+              navigation.navigate('AddQuest', { questId: id });
+            }
+          }}
+        />
+        <PixelButton
+          variant="danger"
+          icon="cross"
+          title="حذف کوئست"
+          onPress={handleDelete}
+        />
+        <PixelButton variant="ghost" title="بستن" onPress={() => setSelected(null)} />
+      </PixelDialog>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: colors.bg },
   toolbar: { paddingHorizontal: 12, paddingTop: 12 },
+  sectionHead: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingTop: 12,
+    paddingBottom: 6,
+  },
   section: {
-    color: '#0ff',
-    fontFamily: 'monospace',
-    fontWeight: 'bold',
-    marginHorizontal: 12,
-    marginTop: 12,
-    marginBottom: 4,
-  },
-  historyHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6 },
-  csvBtn: { marginVertical: 0, paddingVertical: 6, paddingHorizontal: 10 },
-  list: { flex: 1 },
-  row: { borderBottomColor: '#333', borderBottomWidth: 1, paddingVertical: 8, marginHorizontal: 12 },
-  title: { color: '#0ff', fontFamily: 'monospace', fontSize: 16, fontWeight: 'bold' },
-  titleDim: { color: '#8f8', fontFamily: 'monospace', fontSize: 15, fontWeight: 'bold' },
-  meta: { color: '#aaa', fontFamily: 'monospace', fontSize: 12, marginTop: 2 },
-  metaSmall: { color: '#777', fontFamily: 'monospace', fontSize: 11, marginTop: 2 },
-  empty: { color: '#666', fontFamily: 'monospace', textAlign: 'center', marginTop: 8 },
-  backdrop: {
+    fontFamily: fonts.pixel,
+    fontSize: 18,
+    lineHeight: 22,
+    color: colors.text,
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
-    justifyContent: 'center',
-    padding: 24,
+    textAlign: 'right',
   },
-  dialog: { backgroundColor: '#111', borderColor: '#fff', borderWidth: 3, padding: 16 },
-  dialogTitle: {
-    color: '#0ff',
-    fontFamily: 'monospace',
+  csvBtn: { marginVertical: 0 },
+  list: { flex: 1 },
+  listContent: { paddingHorizontal: 12, paddingBottom: 8 },
+  listItem: { marginBottom: 8 },
+  emptyBox: { alignItems: 'center', gap: 6, paddingVertical: 12 },
+  empty: {
+    fontFamily: fonts.pixel,
     fontSize: 16,
-    fontWeight: 'bold',
-    marginBottom: 8,
+    lineHeight: 20,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
-  dialogMeta: { color: '#aaa', fontFamily: 'monospace', fontSize: 12, marginBottom: 4 },
+  dialogTitleRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 6,
+  },
+  dialogTitle: {
+    fontFamily: fonts.pixel,
+    fontSize: 22,
+    lineHeight: 26,
+    color: colors.text,
+    flex: 1,
+    textAlign: 'right',
+  },
+  infoBox: { padding: 8, gap: 4 },
+  infoRow: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: 8 },
+  infoKey: {
+    fontFamily: fonts.pixel,
+    fontSize: 16,
+    lineHeight: 20,
+    color: colors.textMuted,
+    minWidth: 44,
+    textAlign: 'right',
+  },
+  infoVal: {
+    fontFamily: fonts.pixel,
+    fontSize: 16,
+    lineHeight: 20,
+    color: colors.text,
+    flex: 1,
+    textAlign: 'right',
+  },
+  rewardRow: { flexDirection: 'row-reverse', gap: 8 },
 });
 
 export default QuestsTab;

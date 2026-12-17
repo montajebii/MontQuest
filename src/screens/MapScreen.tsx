@@ -4,8 +4,6 @@ import {
   Image,
   Linking,
   StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import MapLibreRN, {
@@ -16,7 +14,9 @@ import MapLibreRN, {
 } from '@maplibre/maplibre-react-native';
 import type { FeatureCollection, Point } from 'geojson';
 import { useFocusEffect } from '@react-navigation/native';
-import PixelButton from '../components/PixelButton';
+import PixelChip from '../components/PixelChip';
+import PixelIconButton from '../components/PixelIconButton';
+import PixelTabs from '../components/PixelTabs';
 import PixelUserDot from '../components/PixelUserDot';
 import MapSearch from '../components/MapSearch';
 import XPBar from '../components/XPBar';
@@ -43,6 +43,7 @@ import {
   DEFAULT_LATITUDE,
   DEFAULT_LONGITUDE,
 } from '../utils/constants';
+import { colors } from '../theme';
 import { Quest } from '../types';
 
 /**
@@ -341,9 +342,10 @@ const MapScreen = ({ navigation }: any) => {
         <View style={styles.topBarMain}>
           <XPBar />
         </View>
-        <PixelButton
-          title="خانه"
-          style={styles.homeBtn}
+        <PixelIconButton
+          icon="home"
+          size={48}
+          accessibilityLabel="بازگشت به خانه"
           onPress={() => navigation.navigate('Home')}
         />
       </View>
@@ -451,20 +453,14 @@ const MapScreen = ({ navigation }: any) => {
 
             {/* GPS status chip: loading / ok / error */}
             <View
-              style={[
-                styles.gpsChip,
-                gpsStatus === 'ok' && styles.gpsChipOk,
-                gpsStatus === 'error' && styles.gpsChipErr,
-              ]}
+              style={styles.gpsChip}
               accessibilityLiveRegion="polite"
               accessibilityLabel={`وضعیت موقعیت: ${gpsStatus}`}>
-              <Text style={styles.gpsTxt}>
-                {gpsStatus === 'loading'
-                  ? '⏳ GPS…'
-                  : gpsStatus === 'ok'
-                    ? '✓ GPS'
-                    : '✗ GPS'}
-              </Text>
+              <PixelChip
+                tone={gpsStatus === 'ok' ? 'ok' : gpsStatus === 'error' ? 'bad' : 'neutral'}
+                icon={gpsStatus === 'ok' ? 'check' : gpsStatus === 'error' ? 'cross' : 'clock'}
+                label="GPS"
+              />
             </View>
 
             {/* CRT scanlines for the retro-TV feel */}
@@ -478,126 +474,64 @@ const MapScreen = ({ navigation }: any) => {
 
             <MapSearch onPick={handleSearchPick} />
             {compassVisible && (
-              <TouchableOpacity
+              <PixelIconButton
                 style={styles.compassBtn}
-                accessibilityRole="button"
+                icon="compass"
+                size={40}
                 accessibilityLabel="بازگشت قطب‌نما به شمال"
-                onPress={handleCompass}>
-                <Text style={styles.compassTxt}>↑</Text>
-              </TouchableOpacity>
+                onPress={handleCompass}
+              />
             )}
-            <TouchableOpacity
+            <PixelIconButton
               style={styles.fab}
+              icon="plus"
+              size={52}
+              variant="primary"
               accessibilityLabel="افزودن کوئست"
-              accessibilityRole="button"
-              onPress={() => navigation.navigate('AddQuest')}>
-              <Text style={styles.fabTxt}>+</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.fab, styles.recenterFab]}
+              onPress={() => navigation.navigate('AddQuest')}
+            />
+            <PixelIconButton
+              style={styles.recenterFab}
+              icon="target"
+              size={52}
               accessibilityLabel="رفتن به موقعیت من"
-              accessibilityRole="button"
-              onPress={handleRecenter}>
-              <Text style={[styles.fabTxt, styles.recenterTxt]}>◎</Text>
-            </TouchableOpacity>
+              onPress={handleRecenter}
+            />
           </View>
         ) : (
           <QuestsTab navigation={navigation} onChanged={handleQuestsChanged} />
         )}
       </View>
 
-      <View style={styles.tabs}>
-        <TouchableOpacity
-          style={[styles.tabBtn, tab === 'map' && styles.tabActive]}
-          accessibilityRole="tab"
-          accessibilityLabel="نمایش نقشه"
-          accessibilityState={{ selected: tab === 'map' }}
-          onPress={() => setTab('map')}>
-          <Text style={[styles.tabTxt, tab === 'map' && styles.tabTxtActive]}>نقشه</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tabBtn, tab === 'quests' && styles.tabActive]}
-          accessibilityRole="tab"
-          accessibilityLabel="نمایش فهرست کوئست‌ها"
-          accessibilityState={{ selected: tab === 'quests' }}
-          onPress={() => setTab('quests')}>
-          <Text style={[styles.tabTxt, tab === 'quests' && styles.tabTxtActive]}>
-            کوئست‌ها
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <PixelTabs
+        tabs={[
+          { key: 'map', label: 'نقشه', icon: 'map' },
+          { key: 'quests', label: 'کوئست‌ها', icon: 'scroll' },
+        ]}
+        active={tab}
+        onChange={(key) => setTab(key === 'quests' ? 'quests' : 'map')}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
-  topBar: { flexDirection: 'row-reverse', alignItems: 'flex-start' },
+  container: { flex: 1, backgroundColor: colors.bg },
+  topBar: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 8,
+    padding: 8,
+    backgroundColor: colors.bg,
+  },
   topBarMain: { flex: 1 },
-  homeBtn: { marginTop: 8, marginHorizontal: 8 },
   body: { flex: 1 },
   mapWrap: { flex: 1 },
-  fab: {
-    position: 'absolute',
-    bottom: 16,
-    left: 16,
-    width: 56,
-    height: 56,
-    backgroundColor: '#111',
-    borderWidth: 3,
-    borderColor: '#0ff',
-    shadowColor: '#f0f',
-    shadowOffset: { width: 3, height: 3 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fabTxt: { color: '#0ff', fontSize: 28, lineHeight: 32, fontWeight: 'bold' },
-  recenterFab: {
-    bottom: 84,
-    borderColor: '#f8d838',
-    shadowColor: '#f8d838',
-  },
-  recenterTxt: { color: '#f8d838', fontSize: 24, lineHeight: 30 },
-  crt: { ...StyleSheet.absoluteFillObject, opacity: 0.3 },
-  compassBtn: {
-    position: 'absolute',
-    top: 56,
-    right: 8,
-    width: 40,
-    height: 40,
-    backgroundColor: '#f8f8f8',
-    borderWidth: 2,
-    borderColor: '#0b0b12',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  compassTxt: { color: '#0b0b12', fontSize: 20, fontWeight: 'bold' },
-  gpsChip: {
-    position: 'absolute',
-    top: 56,
-    left: 8,
-    backgroundColor: '#f8f8f8',
-    borderWidth: 2,
-    borderColor: '#0b0b12',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  gpsChipOk: { backgroundColor: '#2fbf3f' },
-  gpsChipErr: { backgroundColor: '#e8283c' },
-  gpsTxt: { color: '#0b0b12', fontFamily: 'monospace', fontSize: 11, fontWeight: 'bold' },
-  tabs: {
-    flexDirection: 'row-reverse',
-    borderTopWidth: 3,
-    borderTopColor: '#fff',
-    backgroundColor: '#000',
-  },
-  tabBtn: { flex: 1, padding: 12, alignItems: 'center' },
-  tabActive: { backgroundColor: '#111', borderTopColor: '#0ff' },
-  tabTxt: { color: '#888', fontFamily: 'monospace', fontSize: 16, letterSpacing: 2 },
-  tabTxtActive: { color: '#0ff', fontWeight: 'bold' },
+  fab: { position: 'absolute', bottom: 12, left: 12 },
+  recenterFab: { position: 'absolute', bottom: 80, left: 12 },
+  crt: { ...StyleSheet.absoluteFillObject, opacity: 0.18 },
+  compassBtn: { position: 'absolute', top: 60, right: 8 },
+  gpsChip: { position: 'absolute', top: 60, left: 8 },
 });
 
 export default MapScreen;
